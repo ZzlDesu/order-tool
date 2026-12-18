@@ -1249,25 +1249,14 @@
         function getHyRows(orders) {
             if (!hySplitBundle.checked) return orders;
 
-            const rows = [];
-            let firstRow;
-            for (const order of orders) {
-                const row = { ...order };
-                if (row.isFirstInGroup) firstRow = row;
-                rows.push(row);
+            return orders.flatMap(order => {
+                if (!order.product.includes('圣诞手作球+炒冰手作球')) return [order];
 
-                if (order.product.includes('圣诞手作球+炒冰手作球')) {
-                    row.product = '圣诞手作球';
-                    row.specName = row.product;
-                    row.specCode = 'Z3736';
-                    rows.push({
-                        ...order, isFirstInGroup: false,
-                        product: '炒冰手作球', specName: '炒冰手作球', specCode: 'Z2758'
-                    });
-                    firstRow.groupSize += 1;
-                }
-            }
-            return rows;
+                return [
+                    { ...order, product: '圣诞手作球', specName: '圣诞手作球', specCode: 'Z3736' },
+                    { ...order, product: '炒冰手作球', specName: '炒冰手作球', specCode: 'Z2758' }
+                ];
+            });
         }
 
         // 表格预览与复制共用列顺序，避免输入中的制表符导致粘贴错列。
@@ -1291,13 +1280,8 @@
 
             getHyRows(orders).forEach(order => {
                 const row = tbody.insertRow();
-                getHyCells(order).forEach((value, index) => {
-                    // 同一订单的前五列和最后两列只在预览时合并。
-                    const shared = index < 5 || index >= 10;
-                    if (shared && !order.isFirstInGroup) return;
-                    const cell = row.insertCell();
-                    if (shared) cell.rowSpan = order.groupSize;
-                    cell.textContent = value;
+                getHyCells(order).forEach(value => {
+                    row.insertCell().textContent = value;
                 });
             });
         }
