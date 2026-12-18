@@ -450,9 +450,6 @@
             <div class="tab" data-tab="general-unsplit">
                 <i class="fas fa-list"></i>通用格式（不拆分）
             </div>
-            <div class="tab" data-tab="lpt">
-                <i class="fas fa-list-alt"></i>LPT格式
-            </div>
             <div class="tab" data-tab="hy">
                 <i class="fas fa-map-marker-alt"></i>HY格式
             </div>
@@ -554,45 +551,6 @@
                 </div>
             </div>
             
-            <div class="tab-content" id="lpt">
-                <h2>LPT格式解析</h2>
-                <textarea id="inputDataLpt" placeholder="支持旧格式，或三行简洁格式：订单号 / 收货信息 / 商品;，数量"></textarea>
-                
-                <div class="button-group">
-                    <button class="parse-btn" data-format="lpt">
-                        <i class="fas fa-cogs"></i>解析订单信息
-                    </button>
-                    <button class="clear-btn" data-clear="lpt">
-                        <i class="fas fa-broom"></i>清空输入
-                    </button>
-                    <button class="copy-btn" data-copy="lpt">
-                        <i class="fas fa-copy"></i>复制到剪贴板
-                    </button>
-                </div>
-                
-                <div class="table-container">
-                    <table id="resultTableLpt">
-                        <thead>
-                            <tr>
-                                <th>规格</th>
-                                <th>数量</th>
-                                <th>收货信息</th>
-                                <th>订单编号</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td colspan="4" style="text-align: center;">请输入订单信息并点击解析</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                
-                <div class="stats">
-                    <i class="fas fa-chart-bar"></i>已解析: <span class="stats-badge" id="orderCountLpt">0</span> 个订单
-                </div>
-            </div>
-            
             <div class="tab-content" id="hy">
                 <h2>HY格式解析</h2>
                 <textarea id="inputDataHy" placeholder="支持旧格式，或三行简洁格式：订单号 / 收货信息 / 商品;，数量"></textarea>
@@ -613,29 +571,23 @@
                     <table id="resultTableHy">
                         <thead>
                             <tr>
-                                <th>收货人</th>
-                                <th>昵称（旺旺号）</th>
-                                <th>手机号码</th>
-                                <th>固定电话</th>
-                                <th>仓库名称</th>
-                                <th>省</th>
-                                <th>市</th>
-                                <th>区</th>
-                                <th>详细地址</th>
-                                <th>邮政编码</th>
+                                <th>订单编号</th>
+                                <th>*收件人</th>
+                                <th>固话</th>
+                                <th>*手机</th>
+                                <th>*地址</th>
+                                <th>*商品名称</th>
                                 <th>商家编码</th>
-                                <th>数量</th>
-                                <th>商品付款金额</th>
-                                <th>运费</th>
-                                <th>发票抬头</th>
-                                <th>买家留言</th>
+                                <th>规格名称</th>
+                                <th>规格编码</th>
+                                <th>*商品数量</th>
                                 <th>卖家备注</th>
-                                <th>平台交易号</th>
+                                <th>买家留言</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
-                                <td colspan="18" style="text-align: center;">请输入订单信息并点击解析</td>
+                                <td colspan="12" style="text-align: center;">请输入订单信息并点击解析</td>
                             </tr>
                         </tbody>
                     </table>
@@ -733,7 +685,6 @@
         const parsedData = {
             'general-split': [],
             'general-unsplit': [],
-            'lpt': [],
             'hy': [],
             'yiwu': []
         };
@@ -930,20 +881,13 @@
                     orders = parseOrdersGeneralUnsplit(inputData);
                     parsedData[format] = orders;
                     displayOrdersGeneralUnsplit(orders);
-                } else if (format === 'lpt') {
-                    orders = parseOrdersLpt(inputData);
-                    parsedData[format] = orders;
-                    displayOrdersLpt(orders);
                 } else if (format === 'hy') {
                     orders = parseOrdersHy(inputData);
+                    if (selectedProduct && orders.length > 0) {
+                        orders[0].merchantCode = selectedProduct.code;
+                    }
                     parsedData[format] = orders;
                     displayOrdersHy(orders);
-                    
-                    // 如果有选中的商品，更新第一个订单的商家编码
-                    if (selectedProduct && parsedData[format].length > 0) {
-                        parsedData[format][0].merchantCode = selectedProduct.code;
-                        displayOrdersHy(parsedData[format]);
-                    }
                 } else if (format === 'yiwu') {
                     orders = parseOrdersYiwu(inputData);
                     parsedData[format] = orders;
@@ -970,13 +914,9 @@
                     document.querySelector('#resultTableGeneralUnsplit tbody').innerHTML = 
                         '<tr><td colspan="4" style="text-align: center;">请输入订单信息并点击解析</td></tr>';
                     document.getElementById('orderCountGeneralUnsplit').textContent = '0';
-                } else if (format === 'lpt') {
-                    document.querySelector('#resultTableLpt tbody').innerHTML = 
-                        '<tr><td colspan="4" style="text-align: center;">请输入订单信息并点击解析</td></tr>';
-                    document.getElementById('orderCountLpt').textContent = '0';
                 } else if (format === 'hy') {
                     document.querySelector('#resultTableHy tbody').innerHTML = 
-                        '<tr><td colspan="18" style="text-align: center;">请输入订单信息并点击解析</td></tr>';
+                        '<tr><td colspan="12" style="text-align: center;">请输入订单信息并点击解析</td></tr>';
                     document.getElementById('orderCountHy').textContent = '0';
                     // 重置选中的商品
                     selectedProduct = null;
@@ -1013,14 +953,8 @@
                     tabText = parsedData[format].map(order => 
                         `${order.orderId}\t${order.receiverInfo}\t${order.product}\t${order.quantity}`
                     ).join('\n');
-                } else if (format === 'lpt') {
-                    tabText = parsedData[format].map(order => 
-                        `${order.product}\t${order.quantity}\t${order.receiverInfo}\t${order.orderId}`
-                    ).join('\n');
                 } else if (format === 'hy') {
-                    tabText = parsedData[format].map(order => 
-                        `${order.receiver}\t${order.nickname}\t${order.phone}\t${order.fixedPhone}\t${order.warehouse}\t${order.province}\t${order.city}\t${order.district}\t${order.detailAddress}\t${order.zipCode}\t${order.merchantCode}\t${order.quantity}\t${order.paymentAmount}\t${order.freight}\t${order.invoiceTitle}\t${order.buyerMessage}\t${order.sellerRemark}\t${order.platformTradeNo}`
-                    ).join('\n');
+                    tabText = parsedData[format].map(order => getHyRow(order).join('\t')).join('\n');
                 } else if (format === 'yiwu') {
                     tabText = parsedData[format].map(order =>
                         `${order.orderId}\t${order.orderId}\t${order.receiver}\t${order.phone}\t${order.address}\t\t\t${order.sku}\t${order.quantity}`
@@ -1250,134 +1184,48 @@
             });
         }
         
-        // LPT格式解析和显示函数
-        function parseOrdersLpt(input) {
-            return expandProductRows(parseOrderSource(input), (record, product, index, groupSize) => ({
-                product: product.product,
-                quantity: product.quantity,
-                receiverInfo: record.receiverInfo,
-                orderId: record.orderId,
-                isFirstInGroup: index === 0,
-                groupSize
+        // HY 沿用通用拆分结果，每个商品一行。
+        function parseOrdersHy(input) {
+            return parseOrdersGeneralSplit(input).map(order => ({
+                ...order,
+                fixedPhone: '',
+                merchantCode: '',
+                specName: '',
+                specCode: '',
+                sellerRemark: '',
+                buyerMessage: ''
             }));
         }
-        
-        function displayOrdersLpt(orders) {
-            const tbody = document.querySelector('#resultTableLpt tbody');
-            tbody.innerHTML = '';
-            
-            if (orders.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">未解析到订单数据</td></tr>';
-                document.getElementById('orderCountLpt').textContent = '0';
-                return;
-            }
-            
-            const uniqueOrderIds = new Set(orders.map(order => order.orderId));
-            document.getElementById('orderCountLpt').textContent = uniqueOrderIds.size;
-            
-            orders.forEach(order => {
-                const row = document.createElement('tr');
-                
-                row.innerHTML = `
-                    <td>${order.product || ''}</td>
-                    <td>${order.quantity || ''}</td>
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.receiverInfo || ''}</td>
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.orderId || ''}</td>
-                `;
-                
-                tbody.appendChild(row);
-            });
+
+        // 表格预览与复制共用列顺序，避免输入中的制表符导致粘贴错列。
+        function getHyRow(order) {
+            return [
+                order.orderId, order.receiver, order.fixedPhone, order.phone, order.address,
+                order.product, order.merchantCode, order.specName, order.specCode,
+                order.quantity, order.sellerRemark, order.buyerMessage
+            ].map(value => String(value ?? '').replace(/[\t\r\n]+/g, ' '));
         }
-        
-        // HY格式解析和显示函数
-        function parseOrdersHy(input) {
-            return expandProductRows(parseOrderSource(input), (record, product, index, groupSize) => {
-                    const baseOrder = {
-                        receiver: record.receiver,
-                        nickname: '',
-                        phone: record.phone,
-                        fixedPhone: '',
-                        warehouse: '默认仓库',
-                        province: '',
-                        city: '',
-                        district: '',
-                        detailAddress: '',
-                        zipCode: '',
-                        merchantCode: '',
-                        quantity: product.quantity,
-                        paymentAmount: '',
-                        freight: '',
-                        invoiceTitle: '',
-                        buyerMessage: '',
-                        sellerRemark: '',
-                        platformTradeNo: record.orderId,
-                        product: product.product,
-                        isFirstInGroup: index === 0,
-                        groupSize
-                    };
-                    
-                    const addressParts = record.address.split(/\s+/);
-                    
-                    if (addressParts.length >= 3) {
-                        baseOrder.province = addressParts[0];
-                        baseOrder.city = addressParts[1];
-                        
-                        if (addressParts[2].match(/[区县市镇]/)) {
-                            baseOrder.district = addressParts[2];
-                            baseOrder.detailAddress = addressParts.slice(3).join(' ');
-                        } else {
-                            baseOrder.district = '';
-                            baseOrder.detailAddress = addressParts.slice(2).join(' ');
-                        }
-                    } else if (addressParts.length === 2) {
-                        baseOrder.province = addressParts[0];
-                        baseOrder.city = addressParts[1];
-                    } else if (addressParts.length === 1) {
-                        baseOrder.detailAddress = addressParts[0];
-                    }
-                    
-                    return baseOrder;
-            });
-        }
-        
+
         function displayOrdersHy(orders) {
             const tbody = document.querySelector('#resultTableHy tbody');
             tbody.innerHTML = '';
-            
+            document.getElementById('orderCountHy').textContent = new Set(orders.map(order => order.orderId)).size;
+
             if (orders.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="18" style="text-align: center;">未解析到订单数据</td></tr>';
-                document.getElementById('orderCountHy').textContent = '0';
+                tbody.innerHTML = '<tr><td colspan="12" style="text-align: center;">未解析到订单数据</td></tr>';
                 return;
             }
-            
-            const uniqueOrderIds = new Set(orders.map(order => order.platformTradeNo));
-            document.getElementById('orderCountHy').textContent = uniqueOrderIds.size;
-            
+
             orders.forEach(order => {
-                const row = document.createElement('tr');
-                
-                row.innerHTML = `
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.receiver || ''}</td>
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.nickname || ''}</td>
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.phone || ''}</td>
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.fixedPhone || ''}</td>
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.warehouse || ''}</td>
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.province || ''}</td>
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.city || ''}</td>
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.district || ''}</td>
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.detailAddress || ''}</td>
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.zipCode || ''}</td>
-                    <td>${order.merchantCode || ''}</td>
-                    <td>${order.quantity || ''}</td>
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.paymentAmount || ''}</td>
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.freight || ''}</td>
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.invoiceTitle || ''}</td>
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.buyerMessage || ''}</td>
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.sellerRemark || ''}</td>
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.platformTradeNo || ''}</td>
-                `;
-                
-                tbody.appendChild(row);
+                const row = tbody.insertRow();
+                getHyRow(order).forEach((value, index) => {
+                    // 同一订单的前五列和最后两列只在预览时合并。
+                    const shared = index < 5 || index >= 10;
+                    if (shared && !order.isFirstInGroup) return;
+                    const cell = row.insertCell();
+                    if (shared) cell.rowSpan = order.groupSize;
+                    cell.textContent = value;
+                });
             });
         }
 
