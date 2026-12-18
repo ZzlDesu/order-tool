@@ -143,6 +143,45 @@
             box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
         }
         
+        .hy-bundle-switch {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: fit-content;
+            margin-bottom: 16px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .hy-bundle-switch input {
+            appearance: none;
+            flex: none;
+            width: 42px;
+            height: 24px;
+            padding: 3px;
+            border-radius: 12px;
+            background: var(--gray-color);
+            cursor: pointer;
+        }
+
+        .hy-bundle-switch input::before {
+            content: "";
+            display: block;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: white;
+            transition: transform 0.15s;
+        }
+
+        .hy-bundle-switch input:checked {
+            background: var(--primary-color);
+        }
+
+        .hy-bundle-switch input:checked::before {
+            transform: translateX(18px);
+        }
+
         .button-group {
             display: flex;
             gap: 15px;
@@ -553,6 +592,10 @@
             
             <div class="tab-content" id="hy">
                 <h2>HY格式解析</h2>
+                <label class="hy-bundle-switch">
+                    <input type="checkbox" role="switch" id="hySplitBundle">
+                    拆分「圣诞手作球+炒冰手作球」
+                </label>
                 <textarea id="inputDataHy" placeholder="支持旧格式，或三行简洁格式：订单号 / 收货信息 / 商品;，数量"></textarea>
                 
                 <div class="button-group">
@@ -860,6 +903,11 @@
             }
         });
         
+        const hySplitBundle = document.getElementById('hySplitBundle');
+        hySplitBundle.addEventListener('change', () => {
+            if (parsedData.hy.length) displayOrdersHy(parsedData.hy);
+        });
+
         // 解析按钮事件
         document.querySelectorAll('.parse-btn').forEach(btn => {
             btn.addEventListener('click', function() {
@@ -954,7 +1002,7 @@
                         `${order.orderId}\t${order.receiverInfo}\t${order.product}\t${order.quantity}`
                     ).join('\n');
                 } else if (format === 'hy') {
-                    tabText = parsedData[format].map(order => getHyRow(order).join('\t')).join('\n');
+                    tabText = getHyRows(parsedData[format]).map(order => getHyCells(order).join('\t')).join('\n');
                 } else if (format === 'yiwu') {
                     tabText = parsedData[format].map(order =>
                         `${order.orderId}\t${order.orderId}\t${order.receiver}\t${order.phone}\t${order.address}\t\t\t${order.sku}\t${order.quantity}`
@@ -1197,8 +1245,33 @@
             }));
         }
 
+        // 保留原始商品行，切换开关时可恢复原商品名和已选商家编码。
+        function getHyRows(orders) {
+            if (!hySplitBundle.checked) return orders;
+
+            const rows = [];
+            let firstRow;
+            for (const order of orders) {
+                const row = { ...order };
+                if (row.isFirstInGroup) firstRow = row;
+                rows.push(row);
+
+                if (order.product.includes('圣诞手作球+炒冰手作球')) {
+                    row.product = '圣诞手作球';
+                    row.specName = row.product;
+                    row.specCode = 'Z3736';
+                    rows.push({
+                        ...order, isFirstInGroup: false,
+                        product: '炒冰手作球', specName: '炒冰手作球', specCode: 'Z2758'
+                    });
+                    firstRow.groupSize += 1;
+                }
+            }
+            return rows;
+        }
+
         // 表格预览与复制共用列顺序，避免输入中的制表符导致粘贴错列。
-        function getHyRow(order) {
+        function getHyCells(order) {
             return [
                 order.orderId, order.receiver, order.fixedPhone, order.phone, order.address,
                 order.product, order.merchantCode, order.specName, order.specCode,
@@ -1216,9 +1289,9 @@
                 return;
             }
 
-            orders.forEach(order => {
+            getHyRows(orders).forEach(order => {
                 const row = tbody.insertRow();
-                getHyRow(order).forEach((value, index) => {
+                getHyCells(order).forEach((value, index) => {
                     // 同一订单的前五列和最后两列只在预览时合并。
                     const shared = index < 5 || index >= 10;
                     if (shared && !order.isFirstInGroup) return;
