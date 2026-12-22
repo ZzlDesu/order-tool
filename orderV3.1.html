@@ -754,15 +754,22 @@
         }
 
         function parseProductLine(line) {
-            const labeledMatch = line.match(/(?:颜色分类|款式描述)\s*[：:]\s*(.*?)[，,]\s*数量\s*[：:]\s*(\d+)\s*件?/);
-            if (labeledMatch) {
-                return {
-                    product: labeledMatch[1].trim(),
-                    quantity: labeledMatch[2]
-                };
+            const text = line.trim();
+            // 先排除订单信息，避免把含逗号和数字的地址或备注当成商品。
+            if (/^(?:订单编号|收货信息|备注|买家备注|卖家备注|订单备注|买家留言|卖家留言|留言)\s*[：:]/.test(text)) {
+                return null;
             }
 
-            const compactMatch = line.match(/^\s*(.+?)\s*(?:[;；]\s*)?[，,]\s*(\d+)\s*(?:件)?\s*$/);
+            // 从数量字段向前取商品信息，只去掉第一个字段名，保留商品名里的标点和附加规格。
+            const quantity = text.match(/(?:[，,；;]\s*|\s+)(?:购买|商品)?数量\s*[：:]\s*(\d+)(?![\d.])/);
+            if (quantity) {
+                const description = text.slice(0, quantity.index).trim();
+                const product = description.replace(/^[^：:]*[：:]/, '').replace(/[;；]$/, '').trim();
+                return product ? { product, quantity: quantity[1] } : null;
+            }
+
+            // 简洁格式没有数量字段名，商品名中的冒号按原样保留。
+            const compactMatch = text.match(/^(.+?)\s*(?:[;；]\s*)?[，,]\s*(\d+)\s*件?$/);
             if (!compactMatch) return null;
 
             return {
@@ -783,12 +790,9 @@
                 const receiverInfo = parseReceiverLine(receiverInfoMatch[1]);
                 if (!receiverInfo) return;
 
-                const products = [];
-                const productLines = block.match(/(?:颜色分类|款式描述)\s*[：:][^\n]*/g) || [];
-                productLines.forEach(line => {
-                    const product = parseProductLine(line);
-                    if (product) products.push(product);
-                });
+                const products = block.split('\n')
+                    .map(parseProductLine)
+                    .filter(Boolean);
 
                 records.push({
                     orderId: orderIdMatch[1],
