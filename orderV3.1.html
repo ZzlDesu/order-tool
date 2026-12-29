@@ -242,6 +242,50 @@
         }
 
         .template-btn:hover { background: #e1e9ff; }
+        .export-controls {
+            display: flex;
+            align-items: stretch;
+            gap: 12px;
+            flex: 1 1 440px;
+            min-width: 0;
+        }
+
+        .filename-field {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 0;
+            min-height: 50px;
+            padding: 0 14px;
+            border: 1px solid #c6cedc;
+            border-radius: 8px;
+            color: #48546a;
+            font-size: 14px;
+            cursor: text;
+        }
+
+        .filename-field:focus-within {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.12);
+        }
+
+        .export-filename {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            outline: 0;
+            color: var(--dark-color);
+            font-size: 16px;
+            background: transparent;
+        }
+
+        .filename-field span {
+            border-left: 1px solid #d6dce6;
+            padding-left: 10px;
+            color: var(--gray-color);
+        }
+
         .export-btn { color: white; background: #107349; }
         .export-btn:hover:not(:disabled) { background: #095d3b; }
         .export-btn:disabled {
@@ -359,6 +403,12 @@
                 flex-direction: column;
             }
             
+            .export-controls {
+                width: 100%;
+                flex: none;
+                flex-direction: column;
+            }
+
             .button-group {
                 flex-direction: column;
             }
@@ -415,9 +465,15 @@
                     <button type="button" class="template-btn" data-template="general-split">
                         <i class="fas fa-download" aria-hidden="true"></i>下载模板
                     </button>
-                    <button type="button" class="export-btn" data-export="general-split" disabled>
-                        <i class="fas fa-file-excel" aria-hidden="true"></i>导出 Excel
-                    </button>
+                    <div class="export-controls">
+                        <label class="filename-field">文件名
+                            <input class="export-filename" type="text" placeholder="留空自动命名" autocomplete="off" spellcheck="false">
+                            <span>.xlsx</span>
+                        </label>
+                        <button type="button" class="export-btn" data-export="general-split" disabled>
+                            <i class="fas fa-file-excel" aria-hidden="true"></i>导出 Excel
+                        </button>
+                    </div>
                 </div>
                 
                 <div class="table-container">
@@ -473,9 +529,15 @@
                     <button type="button" class="template-btn" data-template="general-unsplit">
                         <i class="fas fa-download" aria-hidden="true"></i>下载模板
                     </button>
-                    <button type="button" class="export-btn" data-export="general-unsplit" disabled>
-                        <i class="fas fa-file-excel" aria-hidden="true"></i>导出 Excel
-                    </button>
+                    <div class="export-controls">
+                        <label class="filename-field">文件名
+                            <input class="export-filename" type="text" placeholder="留空自动命名" autocomplete="off" spellcheck="false">
+                            <span>.xlsx</span>
+                        </label>
+                        <button type="button" class="export-btn" data-export="general-unsplit" disabled>
+                            <i class="fas fa-file-excel" aria-hidden="true"></i>导出 Excel
+                        </button>
+                    </div>
                 </div>
                 
                 <div class="table-container">
@@ -522,9 +584,15 @@
                     <button type="button" class="template-btn" data-template="hy">
                         <i class="fas fa-download" aria-hidden="true"></i>下载模板
                     </button>
-                    <button type="button" class="export-btn" data-export="hy" disabled>
-                        <i class="fas fa-file-excel" aria-hidden="true"></i>导出 Excel
-                    </button>
+                    <div class="export-controls">
+                        <label class="filename-field">文件名
+                            <input class="export-filename" type="text" placeholder="留空自动命名" autocomplete="off" spellcheck="false">
+                            <span>.xls</span>
+                        </label>
+                        <button type="button" class="export-btn" data-export="hy" disabled>
+                            <i class="fas fa-file-excel" aria-hidden="true"></i>导出 Excel
+                        </button>
+                    </div>
                 </div>
                 
                 <div class="table-container">
@@ -576,9 +644,15 @@
                     <button type="button" class="template-btn" data-template="yiwu">
                         <i class="fas fa-download" aria-hidden="true"></i>下载模板
                     </button>
-                    <button type="button" class="export-btn" data-export="yiwu" disabled>
-                        <i class="fas fa-file-excel" aria-hidden="true"></i>导出 Excel
-                    </button>
+                    <div class="export-controls">
+                        <label class="filename-field">文件名
+                            <input class="export-filename" type="text" placeholder="留空自动命名" autocomplete="off" spellcheck="false">
+                            <span>.xlsx</span>
+                        </label>
+                        <button type="button" class="export-btn" data-export="yiwu" disabled>
+                            <i class="fas fa-file-excel" aria-hidden="true"></i>导出 Excel
+                        </button>
+                    </div>
                 </div>
 
                 <div class="table-container">
@@ -731,6 +805,9 @@ SOFTWARE.*/
                 
                 // 清空存储的解析数据
                 document.querySelector(`[data-export="${format}"]`).disabled = true;
+                const filename = this.closest('.tab-content').querySelector('.export-filename');
+                filename.value = '';
+                filename.setCustomValidity('');
                 parsedData[format] = [];
                 
                 if (format === 'general-split') {
@@ -1077,18 +1154,52 @@ SOFTWARE.*/
             });
         });
 
+        function cleanFilename(field) {
+            // 扩展名由模板决定，允许粘贴带 Excel 后缀的完整文件名。
+            field.value = field.value.trim().replace(/(?:\.xlsx?)+$/i, '').trim();
+        }
+
+        function exportName(format, field) {
+            cleanFilename(field);
+            const name = field.value;
+            if (!name) {
+                const time = new Date();
+                const stamp = [time.getFullYear(), time.getMonth() + 1, time.getDate(), time.getHours(),
+                    time.getMinutes(), time.getSeconds()].map(n => String(n).padStart(2, '0')).join('');
+                return formats[format].name + '订单_' + stamp;
+            }
+
+            if (/[<>:"/\\|?*\x00-\x1f]/.test(name) || name.endsWith('.')) {
+                field.setCustomValidity('文件名不能包含 \\ / : * ? " < > | 等字符，末尾不能是句点');
+            } else if (/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name)) {
+                field.setCustomValidity('这是系统保留名称，请换一个文件名');
+            } else if (name.length + (format === 'hy' ? 4 : 5) > 255) {
+                field.setCustomValidity('文件名过长，请缩短后再导出');
+            }
+            if (!field.reportValidity()) {
+                field.focus();
+                return null;
+            }
+            return name;
+        }
+
         document.querySelectorAll('[data-export]').forEach(button => {
             const format = button.dataset.export;
             const input = document.querySelector('#' + format + ' textarea');
+            const field = button.closest('.export-controls').querySelector('.export-filename');
+            field.addEventListener('input', () => field.setCustomValidity(''));
+            field.addEventListener('change', () => cleanFilename(field));
+            field.addEventListener('keydown', event => {
+                if (event.key === 'Enter' && !event.isComposing && !event.repeat) button.click();
+            });
             input.addEventListener('input', () => { button.disabled = true; });
             button.addEventListener('click', () => {
+                const name = exportName(format, field);
+                if (!name) return;
                 const rows = orderRows(format);
                 if (!rows.length) return showNotification('请先解析订单信息');
                 try {
-                    const time = new Date();
-                    const stamp = [time.getFullYear(), time.getMonth() + 1, time.getDate(), time.getHours(),
-                        time.getMinutes(), time.getSeconds()].map(n => String(n).padStart(2, '0')).join('');
-                    saveExcel(format, fillTemplate(format, rows), formats[format].name + '订单_' + stamp);
+                    saveExcel(format, fillTemplate(format, rows), name);
                     showNotification('已生成 Excel 文件，共 ' + rows.length + ' 行商品');
                 } catch (error) {
                     console.error(error);
