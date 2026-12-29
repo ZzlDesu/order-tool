@@ -1,494 +1,428 @@
-<html lang="zh-CN"><head>
+<!doctype html>
+<html lang="zh-CN">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>订单信息拆分工具</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
-            --primary-color: #4361ee;
-            --secondary-color: #3a0ca3;
-            --accent-color: #7209b7;
-            --light-color: #f8f9fa;
-            --dark-color: #212529;
-            --success-color: #4cc9f0;
-            --warning-color: #f72585;
-            --gray-color: #6c757d;
-            --light-gray: #e9ecef;
+            --primary: #285de1;
+            --primary-hover: #194bc5;
+            --tint: #eff5ff;
+            --ink: #17243c;
+            --body: #34445d;
+            --muted: #64748b;
+            --line: #dfe5ef;
+            --border: #cdd6e4;
+            --subtle: #f6f8fc;
+            --ring: 0 0 0 3px rgb(40 93 225 / 12%);
+            --radius: 8px;
+            --control: 44px;
+            --gap: 12px;
+            --gutter: clamp(16px, 3vw, 48px);
+            --panel: clamp(20px, 2vw, 32px);
         }
-        
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
         body {
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            color: var(--dark-color);
-            line-height: 1.6;
-            min-height: 100vh;
-            padding: 20px;
+            background: #f3f6fb;
+            color: var(--body);
+            font: 16px/1.5 "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
         }
-        
+
+        button, input, textarea { font: inherit; color: inherit; }
+        button { cursor: pointer; }
+        button:disabled { cursor: not-allowed; }
+        button:focus-visible, input[type="checkbox"]:focus-visible {
+            outline: 3px solid #93b4ff;
+            outline-offset: -3px;
+        }
+
+        .icon {
+            width: 18px;
+            height: 18px;
+            flex: none;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
         .container {
-            max-width: 1600px;
-            margin: 0 auto;
+            width: min(1520px, 100% - 2 * var(--gutter));
+            margin-inline: auto;
         }
-        
-        header {
-            text-align: center;
-            margin-bottom: 30px;
-            padding: 20px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-        }
-        
-        h1 {
-            color: var(--primary-color);
-            margin-bottom: 10px;
-            font-size: 2.5rem;
-        }
-        
-        .subtitle {
-            color: var(--gray-color);
-            font-size: 1.2rem;
-        }
-        
-        .tabs {
+
+        header { background: white; border-bottom: 1px solid var(--line); }
+        .header-inner, .section-heading, .stats {
             display: flex;
-            gap: 5px;
-            margin-bottom: 20px;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--gap);
+        }
+
+        .header-inner { min-height: 76px; }
+        h1, h2 { display: flex; align-items: center; color: var(--ink); }
+        h1 { font-size: 22px; gap: 12px; letter-spacing: .02em; }
+        .brand-icon {
+            display: grid;
+            place-items: center;
+            background: var(--primary);
+            border-radius: 10px;
+            width: 38px;
+            height: 38px;
+            color: white;
+        }
+        .brand-icon .icon { width: 25px; height: 25px; }
+        .privacy, .count, .instructions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+        .privacy .icon { color: #168567; }
+
+        main.container {
+            margin-block: 24px;
             background: white;
-            border-radius: 12px 12px 0 0;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: 0 4px 16px rgb(28 51 93 / 4%);
             overflow: hidden;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-            flex-wrap: wrap;
         }
-        
+
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            border-bottom: 1px solid var(--line);
+        }
+        .tab, .button-group button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            white-space: nowrap;
+            font-weight: 500;
+            transition: background-color .15s, border-color .15s, color .15s;
+        }
         .tab {
-            flex: 1;
-            padding: 20px;
-            text-align: center;
-            background: var(--light-color);
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border-bottom: 3px solid transparent;
-            font-weight: 600;
-            color: var(--gray-color);
-            min-width: 150px;
-        }
-        
-        .tab.active {
+            height: 60px;
             background: white;
-            color: var(--primary-color);
-            border-bottom: 3px solid var(--primary-color);
+            border: 0;
+            color: #53637c;
+            position: relative;
         }
-        
-        .tab i {
-            margin-right: 10px;
+        .tab .icon { width: 20px; height: 20px; }
+        .tab:hover { background: var(--subtle); color: var(--primary); }
+        .tab.active { color: var(--primary); background: var(--tint); font-weight: 600; }
+        .tab.active::after {
+            content: "";
+            position: absolute;
+            inset: auto 0 -1px;
+            height: 3px;
+            background: var(--primary);
         }
-        
-        .tab:hover {
+
+        .content { padding: var(--panel); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .section-heading { flex-wrap: wrap; margin-bottom: 12px; }
+        h2 { font-size: 18px; font-weight: 600; gap: 10px; }
+        h2::before {
+            content: "";
+            height: 17px;
+            width: 4px;
+            border-radius: 2px;
+            background: var(--primary);
+        }
+
+        textarea, .filename-field {
             background: white;
-            color: var(--primary-color);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            transition: border-color .15s, box-shadow .15s;
         }
-        
-        .content {
-            background: white;
-            border-radius: 0 0 12px 12px;
-            padding: 30px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-            margin-bottom: 30px;
-        }
-        
-        .tab-content {
-            display: none;
-        }
-        
-        .tab-content.active {
-            display: block;
-            animation: fadeIn 0.5s ease;
-        }
-        
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        h2 {
-            color: var(--primary-color);
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid var(--light-gray);
-        }
-        
         textarea {
+            display: block;
             width: 100%;
-            height: 200px;
-            padding: 20px;
-            border: 2px solid var(--light-gray);
-            border-radius: 8px;
+            height: clamp(180px, 23vh, 230px);
+            min-height: 100px;
+            padding: 14px 16px;
+            line-height: 1.55;
             resize: vertical;
-            font-size: 16px;
-            line-height: 1.6;
-            transition: all 0.3s ease;
-            margin-bottom: 20px;
-        }
-        
-        textarea:focus {
-            border-color: var(--primary-color);
             outline: none;
-            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
         }
-        
+        textarea::placeholder, .export-filename::placeholder { color: #768399; opacity: 1; }
+        textarea:hover, .filename-field:hover { border-color: #9dacc3; }
+        textarea:focus, .filename-field:focus-within {
+            border-color: var(--primary);
+            box-shadow: var(--ring);
+        }
+
         .hy-bundle-switch {
             display: flex;
             align-items: center;
-            gap: 10px;
-            width: fit-content;
-            margin-bottom: 16px;
+            gap: 8px;
             cursor: pointer;
-            font-weight: 600;
+            font-size: 14px;
         }
-
         .hy-bundle-switch input {
             appearance: none;
-            flex: none;
-            width: 42px;
-            height: 24px;
-            padding: 3px;
+            width: 36px;
+            height: 20px;
             border-radius: 12px;
-            background: var(--gray-color);
+            background: #93a1b7;
+            padding: 3px;
+            flex: none;
             cursor: pointer;
         }
-
         .hy-bundle-switch input::before {
             content: "";
             display: block;
-            width: 18px;
-            height: 18px;
+            width: 14px;
+            height: 14px;
             border-radius: 50%;
-            background: white;
-            transition: transform 0.15s;
+            background: #fff;
+            transition: transform .15s;
         }
+        .hy-bundle-switch input:checked { background: var(--primary); }
+        .hy-bundle-switch input:checked::before { transform: translateX(16px); }
 
-        .hy-bundle-switch input:checked {
-            background: var(--primary-color);
-        }
-
-        .hy-bundle-switch input:checked::before {
-            transform: translateX(18px);
-        }
-
-        .button-group {
+        .button-group, .export-controls {
             display: flex;
-            gap: 15px;
-            margin-top: 20px;
-            flex-wrap: wrap;
+            gap: var(--gap);
         }
-        
-        button {
-            padding: 15px 25px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 16px;
+        .button-group { margin-top: 16px; }
+        .button-group button, .filename-field {
+            height: var(--control);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+        }
+        .button-group button { background: white; padding: 0 16px; }
+        .button-group button:hover { background: var(--subtle); border-color: #aebdd3; }
+        .button-group .clear-btn:hover { background: #fff5f5; color: #bf3636; border-color: #f1c6c6; }
+        .button-group :is(.parse-btn, .export-btn) {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
             font-weight: 600;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 10px;
         }
-        
-        .parse-btn {
-            background: var(--primary-color);
-            color: white;
+        .button-group :is(.parse-btn, .export-btn):hover {
+            background: var(--primary-hover);
+            border-color: var(--primary-hover);
         }
-        
-        .parse-btn:hover {
-            background: var(--secondary-color);
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+        .button-group button:disabled, .button-group button:disabled:hover {
+            background: #edf1f7;
+            color: #758399;
+            border-color: #e3e9f1;
         }
-        
-        .copy-btn {
-            background: var(--success-color);
-            color: white;
-        }
-        
-        .copy-btn:hover {
-            background: #3aafd9;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(76, 201, 240, 0.3);
-        }
-        
-        .clear-btn {
-            background: var(--warning-color);
-            color: white;
-        }
-        
-        .clear-btn:hover {
-            background: #d61a6d;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(247, 37, 133, 0.3);
-        }
-        
-        .template-btn {
-            background: #eff3ff;
-            color: #304ab8;
-            border: 1px solid #c3d1fc;
-        }
-
-        .template-btn:hover { background: #e1e9ff; }
-        .export-controls {
-            display: flex;
-            align-items: stretch;
-            gap: 12px;
-            flex: 1 1 440px;
-            min-width: 0;
-        }
-
+        .export-controls { flex: 1; min-width: 0; }
         .filename-field {
             display: flex;
             flex: 1;
             min-width: 0;
-            min-height: 50px;
-            border: 1px solid #c6cedc;
-            border-radius: 8px;
             overflow: hidden;
-            background: white;
-            font-size: 16px;
-            line-height: 1.5;
             cursor: text;
         }
-
-        .filename-field:focus-within {
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.12);
-        }
-
         .filename-field span {
             display: flex;
             align-items: center;
-            padding: 0 14px;
+            padding: 0 12px;
             white-space: nowrap;
         }
-
         .filename-label {
-            background: #f3f6fb;
-            border-right: 1px solid #d6dce6;
-            color: #394860;
-            font-weight: 600;
+            background: var(--subtle);
+            border-right: 1px solid var(--line);
+            font-weight: 500;
         }
-
         .export-filename {
             flex: 1;
             min-width: 0;
             border: 0;
             outline: 0;
-            margin: 0;
-            padding: 0 14px;
-            font: inherit;
-            color: var(--dark-color);
+            padding: 0 12px;
+            color: var(--ink);
         }
-
-        .export-filename::placeholder {
-            color: #737e90;
-            opacity: 1;
-        }
-
         .filename-extension {
             align-self: center;
-            border-left: 1px solid #d6dce6;
-            color: #59677d;
+            border-left: 1px solid var(--line);
+            color: var(--muted);
         }
 
-        @media (max-width: 400px) {
-            .filename-field span, .export-filename {
-                padding: 0 7px;
-            }
+        .stats { margin: 28px 0 12px; }
+        .count { gap: 5px; }
+        .stats-badge {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary);
+            font-variant-numeric: tabular-nums;
         }
-
-        .export-btn { color: white; background: #107349; }
-        .export-btn:hover:not(:disabled) { background: #095d3b; }
-        .export-btn:disabled {
-            background: #e9eef0;
-            color: #586875;
-            cursor: not-allowed;
-        }
-
         .table-container {
-            max-height: 400px;
-            overflow-y: auto;
-            margin: 30px 0;
-            border: 2px solid var(--light-gray);
-            border-radius: 8px;
-            position: relative;
+            container-type: inline-size;
+            max-height: 440px;
+            overflow: auto;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
         }
-        
         table {
             width: 100%;
-            border-collapse: collapse;
+            border-collapse: separate;
+            border-spacing: 0;
             font-size: 14px;
-            min-width: 1200px;
+            font-variant-numeric: tabular-nums;
         }
-        
-        th, td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid var(--light-gray);
-            white-space: nowrap;
+        th, td { padding: 12px 14px; text-align: left; white-space: nowrap; }
+        #resultTableHy :is(th, td) { padding-inline: 11px; }
+        td.long-text {
+            min-width: 168px;
+            max-width: 380px;
+            white-space: normal;
+            overflow-wrap: anywhere;
         }
-        
         th {
-            background: var(--primary-color);
-            color: white;
             position: sticky;
             top: 0;
+            background: #f0f4fa;
+            border-bottom: 1px solid var(--line);
             font-weight: 600;
         }
-        
-        tr:nth-child(even) {
-            background-color: #f8f9fa;
+        tbody tr + tr td { border-top: 1px solid var(--line); }
+        tbody tr:nth-child(even) { background: #fafbfd; }
+        tbody tr:hover { background: #f1f6ff; }
+        .table-container table td[colspan] {
+            padding: 0;
+            background: white;
+            color: var(--muted);
+            white-space: normal;
         }
-        
-        tr:hover {
-            background-color: #e9ecef;
-        }
-        
-        .stats {
-            margin-top: 20px;
-            font-size: 16px;
-            color: var(--gray-color);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .stats-badge {
-            background: var(--primary-color);
-            color: white;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-weight: 600;
-        }
-        
-        .instructions {
-            background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
-            border-left: 4px solid var(--primary-color);
-            padding: 20px;
-            margin: 30px 0;
-            border-radius: 8px;
-        }
-        
-        .instructions h3 {
-            color: var(--primary-color);
-            margin-bottom: 10px;
-        }
-        
-        .instructions ul {
-            padding-left: 20px;
-        }
-        
-        .instructions li {
-            margin-bottom: 8px;
-        }
-        
-        footer {
+        .empty-state {
+            position: sticky;
+            left: 0;
+            width: 100cqi;
+            padding: 32px 12px;
             text-align: center;
-            margin-top: 50px;
-            color: var(--gray-color);
-            font-size: 14px;
         }
-        
+        .empty-state::before {
+            content: "";
+            display: block;
+            width: 52px;
+            height: 40px;
+            margin: 0 auto 8px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='40' viewBox='0 0 52 40' fill='none' stroke='%2396aac9' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M5 23 13 10h26l8 13v12H5z' fill='%23e1eafb'/%3E%3Crect x='14' y='3' width='24' height='27' rx='3' fill='white'/%3E%3Cpath d='M20 10h12m-12 5h8'/%3E%3Cpath d='M5 22h12l4 5h10l4-5h12v11q0 3-3 3H8q-3 0-3-3z' fill='%23eef4ff'/%3E%3C/svg%3E") no-repeat;
+        }
+        .instructions { margin-top: 16px; align-items: flex-start; }
+        .instructions .icon { margin-top: 2px; width: 16px; height: 16px; }
         .notification {
             position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 15px 20px;
-            background: #28a745;
-            color: white;
-            border-radius: 6px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            transform: translateY(-100px);
+            z-index: 10;
+            top: 16px;
+            left: 50%;
+            transform: translate(-50%, -12px);
+            width: max-content;
+            max-width: 92vw;
+            pointer-events: none;
             opacity: 0;
-            transition: transform 0.3s, opacity 0.3s;
-            z-index: 1000;
+            color: white;
+            background: var(--ink);
+            padding: 12px 18px;
+            font-size: 14px;
+            border-radius: var(--radius);
+            box-shadow: 0 4px 12px #15274520;
+            transition: opacity .15s, transform .15s;
         }
-        
-        .notification.show {
-            transform: translateY(0);
-            opacity: 1;
-        }
-        
-        @media (max-width: 768px) {
-            .tabs {
-                flex-direction: column;
-            }
-            
-            .export-controls {
-                width: 100%;
-                flex: none;
-                flex-direction: column;
-            }
+        .notification.show { transform: translate(-50%, 0); opacity: 1; }
 
-            .button-group {
-                flex-direction: column;
-            }
-            
-            button {
-                width: 100%;
-                justify-content: center;
-            }
-            
-            .table-container {
-                overflow-x: auto;
-            }
+        @media (max-width: 1180px) {
+            .button-group { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .export-controls { grid-column: 1 / -1; }
+        }
+        @media (max-width: 800px) {
+            :root { --gap: 10px; --panel: 16px; }
+            .header-inner { min-height: 64px; }
+            h1 { font-size: 20px; gap: 8px; }
+            .brand-icon { width: 34px; height: 34px; }
+            main.container { margin-block: 16px; }
+            .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .tab { height: 48px; font-size: 15px; }
+            .tab .icon { width: 17px; height: 17px; }
+            .button-group button { padding-inline: 8px; gap: 6px; }
+            th, td { padding: 10px 12px; }
+        }
+        @media (max-width: 700px) {
+            .button-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .stats { margin-top: 24px; }
+        }
+        @media (max-width: 520px) {
+            :root { --gutter: 12px; --panel: 14px; }
+            .privacy { display: none; }
+            .header-inner { justify-content: center; }
+            .tab { gap: 4px; font-size: 14px; }
+            .export-controls { flex-direction: column; }
+            .filename-field { flex: none; }
+            .filename-field span, .export-filename { padding-inline: 9px; }
+            .section-heading { flex-direction: column; align-items: flex-start; }
+            textarea { padding: 12px; }
+            .button-group button { min-width: 0; }
+            h2 { font-size: 17px; }
+        }
+        @media (max-width: 370px) {
+            .tab .icon { display: none; }
+            .button-group button { gap: 4px; padding-inline: 4px; }
+            .button-group .icon { width: 16px; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>订单信息拆分工具</h1>
-            <p class="subtitle">快速解析订单信息并导出为表格格式</p>
-        </header>
-        
-        <div class="tabs">
-            <div class="tab active" data-tab="general-split">
-                <i class="fas fa-table"></i>通用格式（拆分）
-            </div>
-            <div class="tab" data-tab="general-unsplit">
-                <i class="fas fa-list"></i>通用格式（不拆分）
-            </div>
-            <div class="tab" data-tab="hy">
-                <i class="fas fa-map-marker-alt"></i>HY格式
-            </div>
-            <div class="tab" data-tab="yiwu">
-                <i class="fas fa-warehouse"></i>义乌仓格式
-            </div>
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="icon-brand" viewBox="0 0 24 24"><path d="M4 4h16v16H4z M4 10h16 M10 10v10 M8 4v2 M16 4v2 M13 15l1.5 1.5L18 13"/></symbol>
+        <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 2.5 20 6v5c0 5.5-3.7 8.5-8 10.5C7.7 19.5 4 16.5 4 11V6z M8.5 12l2.5 2.5 4.5-5"/></symbol>
+        <symbol id="icon-split" viewBox="0 0 24 24"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2z M3 9h18 M9 9v11 M15 9v11"/></symbol>
+        <symbol id="icon-list" viewBox="0 0 24 24"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2z M3 9h18 M7 13h10 M7 16h7"/></symbol>
+        <symbol id="icon-package" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5V13"/></symbol>
+        <symbol id="icon-warehouse" viewBox="0 0 24 24"><path d="M3 21V7l9-4 9 4v14H3z M7 21V10h10v11 M7 14h10 M7 17.5h10"/></symbol>
+        <symbol id="icon-parse" viewBox="0 0 24 24"><path d="M8 3H5q-2 0-2 2v3 M16 3h3q2 0 2 2v3 M3 16v3q0 2 2 2h3 M21 16v3q0 2-2 2h-3 M3 12h18 M8 8h8 M8 16h5"/></symbol>
+        <symbol id="icon-clear" viewBox="0 0 24 24"><path d="M3 6h18 M9 6V3h6v3 M5 6l1 13q0 2 2 2h8q2 0 2-2l1-13 M10 10v7 M14 10v7"/></symbol>
+        <symbol id="icon-copy" viewBox="0 0 24 24"><path d="M9 8h10q2 0 2 2v10q0 2-2 2H9q-2 0-2-2V10q0-2 2-2z M16 5V4q0-2-2-2H5Q3 2 3 4v12q0 2 2 2"/></symbol>
+        <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12 M7 10l5 5 5-5 M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+        <symbol id="icon-excel" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M9 12l5 6m0-6-5 6"/></symbol>
+        <symbol id="icon-info" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0z M12 11v5 M12 7.5v.2"/></symbol>
+    </svg>
+    <header>
+        <div class="container header-inner">
+            <h1><span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="#icon-brand"/></svg></span>订单信息拆分工具</h1>
+            <p class="privacy"><svg class="icon" aria-hidden="true"><use href="#icon-shield"/></svg>订单数据仅在本地处理</p>
         </div>
-        
+    </header>
+    <main class="container">
+        <nav class="tabs" aria-label="订单格式">
+            <button type="button" class="tab active" data-tab="general-split" aria-controls="general-split" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#icon-split"/></svg>通用格式（拆分）</button>
+            <button type="button" class="tab" data-tab="general-unsplit" aria-controls="general-unsplit" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-list"/></svg>通用格式（不拆分）</button>
+            <button type="button" class="tab" data-tab="hy" aria-controls="hy" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-package"/></svg>HY 格式</button>
+            <button type="button" class="tab" data-tab="yiwu" aria-controls="yiwu" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-warehouse"/></svg>义乌仓格式</button>
+        </nav>
         <div class="content">
             <!-- 通用格式（拆分） -->
             <div class="tab-content active" id="general-split">
-                <h2>通用格式（拆分）解析</h2>
-                <textarea id="inputDataGeneralSplit" placeholder="支持旧格式，或三行简洁格式：订单号 / 收货信息 / 商品;，数量"></textarea>
-                
+                <div class="section-heading">
+                    <h2><label for="inputDataGeneralSplit">订单信息</label></h2>
+                </div>
+                <textarea id="inputDataGeneralSplit" placeholder="请粘贴订单信息，支持批量解析&#10;简洁格式分三行填写「订单号」「收货信息」「商品名，数量」"></textarea>
+
                 <div class="button-group">
                     <button class="parse-btn" data-format="general-split">
-                        <i class="fas fa-cogs"></i>解析订单信息
+                        <svg class="icon" aria-hidden="true"><use href="#icon-parse"/></svg>解析订单信息
                     </button>
                     <button class="clear-btn" data-clear="general-split">
-                        <i class="fas fa-broom"></i>清空输入
+                        <svg class="icon" aria-hidden="true"><use href="#icon-clear"/></svg>清空输入
                     </button>
                     <button class="copy-btn" data-copy="general-split">
-                        <i class="fas fa-copy"></i>复制到剪贴板
+                        <svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg>复制到剪贴板
                     </button>
                     <button type="button" class="template-btn" data-template="general-split">
-                        <i class="fas fa-download" aria-hidden="true"></i>下载模板
+                        <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>下载模板
                     </button>
                     <div class="export-controls">
                         <label class="filename-field">
@@ -497,11 +431,15 @@
                             <span class="filename-extension">.xlsx</span>
                         </label>
                         <button type="button" class="export-btn" data-export="general-split" disabled>
-                            <i class="fas fa-file-excel" aria-hidden="true"></i>导出 Excel
+                            <svg class="icon" aria-hidden="true"><use href="#icon-excel"/></svg>导出 Excel
                         </button>
                     </div>
                 </div>
-                
+
+                <div class="stats">
+                    <h2>解析结果</h2>
+                    <div class="count" aria-live="polite">已解析 <span class="stats-badge" id="orderCountGeneralSplit">0</span> 个订单</div>
+                </div>
                 <div class="table-container">
                     <table id="resultTableGeneralSplit">
                         <thead>
@@ -516,44 +454,33 @@
                         </thead>
                         <tbody>
                             <tr>
-                                <td colspan="6" style="text-align: center;">请输入订单信息并点击解析</td>
+                                <td colspan="6"><div class="empty-state">解析后的订单将在这里显示</div></td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
-                
-                <div class="stats">
-                    <i class="fas fa-chart-bar"></i>已解析: <span class="stats-badge" id="orderCountGeneralSplit">0</span> 个订单
-                </div>
-                
-                <div class="instructions">
-                    <h3>通用格式（拆分）说明：</h3>
-                    <ul>
-                        <li>此格式包含完整的订单信息，包括配送拨打信息</li>
-                        <li>兼容“订单号、收货信息、商品;，数量”三行简洁格式，可连续粘贴多个订单</li>
-                        <li>表格列顺序：订单编号、收件人、手机号、地址、商品信息、数量</li>
-                        <li>适合需要完整信息的场景</li>
-                    </ul>
-                </div>
+                <p class="instructions"><svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg>收件人、手机号和地址分列显示。同一订单的多种商品会逐行列出。</p>
             </div>
-            
+
             <!-- 通用格式（不拆分） -->
             <div class="tab-content" id="general-unsplit">
-                <h2>通用格式（不拆分）解析</h2>
-                <textarea id="inputDataGeneralUnsplit" placeholder="支持旧格式，或三行简洁格式：订单号 / 收货信息 / 商品;，数量"></textarea>
-                
+                <div class="section-heading">
+                    <h2><label for="inputDataGeneralUnsplit">订单信息</label></h2>
+                </div>
+                <textarea id="inputDataGeneralUnsplit" placeholder="请粘贴订单信息，支持批量解析&#10;简洁格式分三行填写「订单号」「收货信息」「商品名，数量」"></textarea>
+
                 <div class="button-group">
                     <button class="parse-btn" data-format="general-unsplit">
-                        <i class="fas fa-cogs"></i>解析订单信息
+                        <svg class="icon" aria-hidden="true"><use href="#icon-parse"/></svg>解析订单信息
                     </button>
                     <button class="clear-btn" data-clear="general-unsplit">
-                        <i class="fas fa-broom"></i>清空输入
+                        <svg class="icon" aria-hidden="true"><use href="#icon-clear"/></svg>清空输入
                     </button>
                     <button class="copy-btn" data-copy="general-unsplit">
-                        <i class="fas fa-copy"></i>复制到剪贴板
+                        <svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg>复制到剪贴板
                     </button>
                     <button type="button" class="template-btn" data-template="general-unsplit">
-                        <i class="fas fa-download" aria-hidden="true"></i>下载模板
+                        <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>下载模板
                     </button>
                     <div class="export-controls">
                         <label class="filename-field">
@@ -562,11 +489,15 @@
                             <span class="filename-extension">.xlsx</span>
                         </label>
                         <button type="button" class="export-btn" data-export="general-unsplit" disabled>
-                            <i class="fas fa-file-excel" aria-hidden="true"></i>导出 Excel
+                            <svg class="icon" aria-hidden="true"><use href="#icon-excel"/></svg>导出 Excel
                         </button>
                     </div>
                 </div>
-                
+
+                <div class="stats">
+                    <h2>解析结果</h2>
+                    <div class="count" aria-live="polite">已解析 <span class="stats-badge" id="orderCountGeneralUnsplit">0</span> 个订单</div>
+                </div>
                 <div class="table-container">
                     <table id="resultTableGeneralUnsplit">
                         <thead>
@@ -579,37 +510,36 @@
                         </thead>
                         <tbody>
                             <tr>
-                                <td colspan="4" style="text-align: center;">请输入订单信息并点击解析</td>
+                                <td colspan="4"><div class="empty-state">解析后的订单将在这里显示</div></td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
-                
-                <div class="stats">
-                    <i class="fas fa-chart-bar"></i>已解析: <span class="stats-badge" id="orderCountGeneralUnsplit">0</span> 个订单
-                </div>
+                <p class="instructions"><svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg>收件人、手机号和地址保留在同一列，商品和数量分列显示。</p>
             </div>
-            
+
             <div class="tab-content" id="hy">
-                <h2>HY格式解析</h2>
-                <label class="hy-bundle-switch">
-                    <input type="checkbox" role="switch" id="hySplitBundle">
-                    拆分「圣诞手作球+炒冰手作球」
-                </label>
-                <textarea id="inputDataHy" placeholder="支持旧格式，或三行简洁格式：订单号 / 收货信息 / 商品;，数量"></textarea>
-                
+                <div class="section-heading">
+                    <h2><label for="inputDataHy">订单信息</label></h2>
+                    <label class="hy-bundle-switch">
+                        <input type="checkbox" role="switch" id="hySplitBundle">
+                        拆分「圣诞手作球+炒冰手作球」
+                    </label>
+                </div>
+                <textarea id="inputDataHy" placeholder="请粘贴订单信息，支持批量解析&#10;简洁格式分三行填写「订单号」「收货信息」「商品名，数量」"></textarea>
+
                 <div class="button-group">
                     <button class="parse-btn" data-format="hy">
-                        <i class="fas fa-cogs"></i>解析订单信息
+                        <svg class="icon" aria-hidden="true"><use href="#icon-parse"/></svg>解析订单信息
                     </button>
                     <button class="clear-btn" data-clear="hy">
-                        <i class="fas fa-broom"></i>清空输入
+                        <svg class="icon" aria-hidden="true"><use href="#icon-clear"/></svg>清空输入
                     </button>
                     <button class="copy-btn" data-copy="hy">
-                        <i class="fas fa-copy"></i>复制到剪贴板
+                        <svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg>复制到剪贴板
                     </button>
                     <button type="button" class="template-btn" data-template="hy">
-                        <i class="fas fa-download" aria-hidden="true"></i>下载模板
+                        <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>下载模板
                     </button>
                     <div class="export-controls">
                         <label class="filename-field">
@@ -618,11 +548,15 @@
                             <span class="filename-extension">.xls</span>
                         </label>
                         <button type="button" class="export-btn" data-export="hy" disabled>
-                            <i class="fas fa-file-excel" aria-hidden="true"></i>导出 Excel
+                            <svg class="icon" aria-hidden="true"><use href="#icon-excel"/></svg>导出 Excel
                         </button>
                     </div>
                 </div>
-                
+
+                <div class="stats">
+                    <h2>解析结果</h2>
+                    <div class="count" aria-live="polite">已解析 <span class="stats-badge" id="orderCountHy">0</span> 个订单</div>
+                </div>
                 <div class="table-container">
                     <table id="resultTableHy">
                         <thead>
@@ -643,34 +577,33 @@
                         </thead>
                         <tbody>
                             <tr>
-                                <td colspan="12" style="text-align: center;">请输入订单信息并点击解析</td>
+                                <td colspan="12"><div class="empty-state">解析后的订单将在这里显示</div></td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
-                
-                <div class="stats">
-                    <i class="fas fa-chart-bar"></i>已解析: <span class="stats-badge" id="orderCountHy">0</span> 个订单
-                </div>
+                <p class="instructions"><svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg>开启套装拆分后，两行商品会保留相同的订单编号、收件信息和数量。</p>
             </div>
 
             <!-- 义乌仓格式 -->
             <div class="tab-content" id="yiwu">
-                <h2>义乌仓格式解析</h2>
-                <textarea id="inputDataYiwu" placeholder="支持旧格式，或三行简洁格式：订单号 / 收货信息 / SKU;，数量"></textarea>
+                <div class="section-heading">
+                    <h2><label for="inputDataYiwu">订单信息</label></h2>
+                </div>
+                <textarea id="inputDataYiwu" placeholder="请粘贴订单信息，支持批量解析&#10;简洁格式分三行填写「订单号」「收货信息」「SKU，数量」"></textarea>
 
                 <div class="button-group">
                     <button class="parse-btn" data-format="yiwu">
-                        <i class="fas fa-cogs"></i>解析订单信息
+                        <svg class="icon" aria-hidden="true"><use href="#icon-parse"/></svg>解析订单信息
                     </button>
                     <button class="clear-btn" data-clear="yiwu">
-                        <i class="fas fa-broom"></i>清空输入
+                        <svg class="icon" aria-hidden="true"><use href="#icon-clear"/></svg>清空输入
                     </button>
                     <button class="copy-btn" data-copy="yiwu">
-                        <i class="fas fa-copy"></i>复制到剪贴板
+                        <svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg>复制到剪贴板
                     </button>
                     <button type="button" class="template-btn" data-template="yiwu">
-                        <i class="fas fa-download" aria-hidden="true"></i>下载模板
+                        <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>下载模板
                     </button>
                     <div class="export-controls">
                         <label class="filename-field">
@@ -679,11 +612,15 @@
                             <span class="filename-extension">.xlsx</span>
                         </label>
                         <button type="button" class="export-btn" data-export="yiwu" disabled>
-                            <i class="fas fa-file-excel" aria-hidden="true"></i>导出 Excel
+                            <svg class="icon" aria-hidden="true"><use href="#icon-excel"/></svg>导出 Excel
                         </button>
                     </div>
                 </div>
 
+                <div class="stats">
+                    <h2>解析结果</h2>
+                    <div class="count" aria-live="polite">已解析 <span class="stats-badge" id="orderCountYiwu">0</span> 个订单</div>
+                </div>
                 <div class="table-container">
                     <table id="resultTableYiwu">
                         <thead>
@@ -701,32 +638,16 @@
                         </thead>
                         <tbody>
                             <tr>
-                                <td colspan="9" style="text-align: center;">请输入订单信息并点击解析</td>
+                                <td colspan="9"><div class="empty-state">解析后的订单将在这里显示</div></td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
-
-                <div class="stats">
-                    <i class="fas fa-chart-bar"></i>已解析: <span class="stats-badge" id="orderCountYiwu">0</span> 个订单
-                </div>
-
-                <div class="instructions">
-                    <h3>义乌仓格式说明：</h3>
-                    <ul>
-                        <li>列顺序：订单号、订单号、收货人、手机号、收货地址、空、空、SKU、数量</li>
-                        <li>复制时第六列和第七列会保留为空列</li>
-                    </ul>
-                </div>
+                <p class="instructions"><svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg>前两列均填写订单号，第六、七列留空，SKU 和数量填入第八、九列。</p>
             </div>
         </div>
-        
-        <footer>
-            <p>订单信息拆分工具 © </p>
-        </footer>
-    </div>
-
-    <div class="notification" id="notification">已复制到剪贴板！</div>
+    </main>
+    <div class="notification" id="notification" role="status"></div>
 
     <!-- Excel 模板与 ZIP 组件随页面一起保存，支持直接打开 HTML 离线导出。 -->
     <script type="application/octet-stream" id="template-general-split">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</script>
@@ -767,20 +688,15 @@ SOFTWARE.*/
             'yiwu': []
         };
         
-        // 辅助函数：将带连字符的字符串转换为驼峰式命名
-        function kebabToCamelCase(str) {
-            return str.replace(/-([a-z])/g, function(g) {
-                return g[1].toUpperCase();
-            });
-        }
-        
         // 选项卡切换功能
         document.querySelectorAll('.tab').forEach(tab => {
             tab.addEventListener('click', () => {
-                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab').forEach(t => {
+                    t.classList.toggle('active', t === tab);
+                    t.setAttribute('aria-pressed', String(t === tab));
+                });
                 document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
                 
-                tab.classList.add('active');
                 const tabId = tab.getAttribute('data-tab');
                 document.getElementById(tabId).classList.add('active');
             });
@@ -788,77 +704,71 @@ SOFTWARE.*/
         
         const hySplitBundle = document.getElementById('hySplitBundle');
         hySplitBundle.addEventListener('change', () => {
-            if (parsedData.hy.length) displayOrdersHy(parsedData.hy);
+            if (parsedData.hy.length) renderPreview('hy');
         });
 
-        // 解析按钮事件
-        document.querySelectorAll('.parse-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                const format = this.getAttribute('data-format');
-                const camelCaseFormat = kebabToCamelCase(format);
-                const inputData = document.getElementById(`inputData${camelCaseFormat.charAt(0).toUpperCase() + camelCaseFormat.slice(1)}`).value;
-                
-                if (!inputData.trim()) {
-                    alert('请输入信息');
+        // 所有格式共享预览样式。合并仅用于两种通用格式的收件信息。
+        function renderPreview(format, cleared = false) {
+            const tab = document.getElementById(format);
+            const config = formats[format];
+            const orders = format === 'hy' ? getHyRows(parsedData.hy) : parsedData[format];
+            const tbody = tab.querySelector('tbody');
+            const scroll = tab.querySelector('.table-container');
+            scroll.scrollTop = scroll.scrollLeft = 0;
+            tab.querySelector('.stats-badge').textContent = new Set(orders.map(o => o.orderId)).size;
+            tbody.replaceChildren();
+            if (!orders.length) {
+                const cell = tbody.insertRow().insertCell();
+                cell.colSpan = tab.querySelectorAll('th').length;
+                const message = document.createElement('div');
+                message.className = 'empty-state';
+                message.textContent = cleared ? '解析后的订单将在这里显示' : '未识别到订单，请检查输入格式';
+                cell.appendChild(message);
+                return;
+            }
+
+            const fragment = document.createDocumentFragment();
+            for (const order of orders) {
+                const row = document.createElement('tr');
+                config.cells(order).forEach((value, index) => {
+                    const merged = index < config.merge && order.groupSize > 1;
+                    if (merged && !order.isFirstInGroup) return;
+                    const cell = row.insertCell();
+                    if (merged) cell.rowSpan = order.groupSize;
+                    if (config.wrap.includes(index)) cell.classList.add('long-text');
+                    cell.textContent = value;
+                });
+                fragment.appendChild(row);
+            }
+            tbody.appendChild(fragment);
+        }
+
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            const format = tab.id;
+            const input = tab.querySelector('textarea');
+            const exportButton = tab.querySelector('[data-export]');
+            tab.querySelector('.parse-btn').addEventListener('click', () => {
+                if (!input.value.trim()) {
+                    showNotification('请先粘贴订单信息');
+                    input.focus();
                     return;
                 }
-                
-                let orders;
-                if (format === 'general-split') {
-                    orders = parseOrdersGeneralSplit(inputData);
-                    parsedData[format] = orders; // 存储原始解析数据
-                    displayOrdersGeneralSplit(orders);
-                } else if (format === 'general-unsplit') {
-                    orders = parseOrdersGeneralUnsplit(inputData);
-                    parsedData[format] = orders;
-                    displayOrdersGeneralUnsplit(orders);
-                } else if (format === 'hy') {
-                    orders = parseOrdersHy(inputData);
-                    parsedData[format] = orders;
-                    displayOrdersHy(orders);
-                } else if (format === 'yiwu') {
-                    orders = parseOrdersYiwu(inputData);
-                    parsedData[format] = orders;
-                    displayOrdersYiwu(orders);
-                }
-                document.querySelector(`[data-export="${format}"]`).disabled = !orders.length;
+                parsedData[format] = formats[format].parse(input.value);
+                exportButton.disabled = !parsedData[format].length;
+                renderPreview(format);
             });
-        });
-        
-        // 清空按钮事件
-        document.querySelectorAll('.clear-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                const format = this.getAttribute('data-clear');
-                const camelCaseFormat = kebabToCamelCase(format);
-                document.getElementById(`inputData${camelCaseFormat.charAt(0).toUpperCase() + camelCaseFormat.slice(1)}`).value = '';
-                
-                // 清空存储的解析数据
-                document.querySelector(`[data-export="${format}"]`).disabled = true;
-                const filename = this.closest('.tab-content').querySelector('.export-filename');
+
+            tab.querySelector('.clear-btn').addEventListener('click', () => {
+                input.value = '';
+                const filename = tab.querySelector('.export-filename');
                 filename.value = '';
                 filename.setCustomValidity('');
+                exportButton.disabled = true;
                 parsedData[format] = [];
-                
-                if (format === 'general-split') {
-                    document.querySelector('#resultTableGeneralSplit tbody').innerHTML = 
-                        '<tr><td colspan="6" style="text-align: center;">请输入订单信息并点击解析</td></tr>';
-                    document.getElementById('orderCountGeneralSplit').textContent = '0';
-                } else if (format === 'general-unsplit') {
-                    document.querySelector('#resultTableGeneralUnsplit tbody').innerHTML = 
-                        '<tr><td colspan="4" style="text-align: center;">请输入订单信息并点击解析</td></tr>';
-                    document.getElementById('orderCountGeneralUnsplit').textContent = '0';
-                } else if (format === 'hy') {
-                    document.querySelector('#resultTableHy tbody').innerHTML = 
-                        '<tr><td colspan="12" style="text-align: center;">请输入订单信息并点击解析</td></tr>';
-                    document.getElementById('orderCountHy').textContent = '0';
-                } else if (format === 'yiwu') {
-                    document.querySelector('#resultTableYiwu tbody').innerHTML =
-                        '<tr><td colspan="9" style="text-align: center;">请输入订单信息并点击解析</td></tr>';
-                    document.getElementById('orderCountYiwu').textContent = '0';
-                }
+                renderPreview(format, true);
             });
         });
-        
+
         // HY 使用原始 BIFF8 工作簿流。仅重建 OLE 容器，不包含作者信息等文档属性。
         function packHyWorkbook(workbook) {
             const END = 0xfffffffe, FREE = 0xffffffff;
@@ -1063,16 +973,16 @@ SOFTWARE.*/
         // Excel 导出和剪贴板共用列顺序。按列号处理重复表头和预留空列。
         const formats = {
             'general-split': {
-                name: '通用格式（拆分）', quantity: 5,
+                name: '通用格式（拆分）', quantity: 5, parse: parseOrdersGeneralSplit, merge: 4, wrap: [3, 4],
                 cells: o => [o.orderId, o.receiver, o.phone, o.address, o.product, o.quantity]
             },
             'general-unsplit': {
-                name: '通用格式（不拆分）', quantity: 3,
+                name: '通用格式（不拆分）', quantity: 3, parse: parseOrdersGeneralUnsplit, merge: 2, wrap: [1, 2],
                 cells: o => [o.orderId, o.receiverInfo, o.product, o.quantity]
             },
-            hy: { name: 'HY格式', quantity: 9, cells: getHyCells },
+            hy: { name: 'HY格式', quantity: 9, parse: parseOrdersHy, merge: 0, wrap: [4, 5], cells: getHyCells },
             yiwu: {
-                name: '义乌仓格式', quantity: 8,
+                name: '义乌仓格式', quantity: 8, parse: parseOrdersYiwu, merge: 0, wrap: [4, 7],
                 cells: o => [o.orderId, o.orderId, o.receiver, o.phone, o.address, '', '', o.sku, o.quantity]
             }
         };
@@ -1249,16 +1159,6 @@ SOFTWARE.*/
                 
                 const tabText = orderRows(format).map(row => row.join('\t')).join('\n');
                 copyToClipboard(tabText);
-                
-                // 显示复制成功提示
-                const originalText = this.innerHTML;
-                this.innerHTML = '<i class="fas fa-check"></i>已复制!';
-                this.style.background = '#2ecc71';
-                
-                setTimeout(() => {
-                    this.innerHTML = originalText;
-                    this.style.background = '';
-                }, 2000);
             });
         });
         
@@ -1404,37 +1304,6 @@ SOFTWARE.*/
             }));
         }
         
-        // 通用格式（拆分）显示函数
-        function displayOrdersGeneralSplit(orders) {
-            const tbody = document.querySelector('#resultTableGeneralSplit tbody');
-            tbody.innerHTML = '';
-            
-            if (orders.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">未解析到订单数据</td></tr>';
-                document.getElementById('orderCountGeneralSplit').textContent = '0';
-                return;
-            }
-            
-            // 计算唯一订单数量
-            const uniqueOrderIds = new Set(orders.map(order => order.orderId));
-            document.getElementById('orderCountGeneralSplit').textContent = uniqueOrderIds.size;
-            
-            orders.forEach(order => {
-                const row = document.createElement('tr');
-                
-                row.innerHTML = `
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.orderId || ''}</td>
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.receiver || ''}</td>
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.phone || ''}</td>
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.address || ''}</td>
-                    <td>${order.product || ''}</td>
-                    <td>${order.quantity || ''}</td>
-                `;
-                
-                tbody.appendChild(row);
-            });
-        }
-        
         // 通用格式（不拆分）解析函数
         function parseOrdersGeneralUnsplit(input) {
             return expandProductRows(parseOrderSource(input), (record, product, index, groupSize) => ({
@@ -1445,34 +1314,6 @@ SOFTWARE.*/
                 isFirstInGroup: index === 0,
                 groupSize
             }));
-        }
-        
-        // 通用格式（不拆分）显示函数
-        function displayOrdersGeneralUnsplit(orders) {
-            const tbody = document.querySelector('#resultTableGeneralUnsplit tbody');
-            tbody.innerHTML = '';
-            
-            if (orders.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">未解析到订单数据</td></tr>';
-                document.getElementById('orderCountGeneralUnsplit').textContent = '0';
-                return;
-            }
-            
-            const uniqueOrderIds = new Set(orders.map(order => order.orderId));
-            document.getElementById('orderCountGeneralUnsplit').textContent = uniqueOrderIds.size;
-            
-            orders.forEach(order => {
-                const row = document.createElement('tr');
-                
-                row.innerHTML = `
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.orderId || ''}</td>
-                    <td ${order.isFirstInGroup ? `rowspan="${order.groupSize}"` : 'style="display: none;"'}>${order.receiverInfo || ''}</td>
-                    <td>${order.product || ''}</td>
-                    <td>${order.quantity || ''}</td>
-                `;
-                
-                tbody.appendChild(row);
-            });
         }
         
         // HY 沿用通用拆分结果，每个商品一行。
@@ -1511,25 +1352,7 @@ SOFTWARE.*/
             ].map(value => String(value ?? '').replace(/[\t\r\n]+/g, ' '));
         }
 
-        function displayOrdersHy(orders) {
-            const tbody = document.querySelector('#resultTableHy tbody');
-            tbody.innerHTML = '';
-            document.getElementById('orderCountHy').textContent = new Set(orders.map(order => order.orderId)).size;
-
-            if (orders.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="12" style="text-align: center;">未解析到订单数据</td></tr>';
-                return;
-            }
-
-            getHyRows(orders).forEach(order => {
-                const row = tbody.insertRow();
-                getHyCells(order).forEach(value => {
-                    row.insertCell().textContent = value;
-                });
-            });
-        }
-
-        // 义乌仓格式解析和显示函数
+        // 义乌仓格式解析函数
         function parseOrdersYiwu(input) {
             return expandProductRows(parseOrderSource(input), (record, product) => ({
                 orderId: record.orderId,
@@ -1541,38 +1364,6 @@ SOFTWARE.*/
             }));
         }
 
-        function displayOrdersYiwu(orders) {
-            const tbody = document.querySelector('#resultTableYiwu tbody');
-            tbody.innerHTML = '';
-
-            if (orders.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="9" style="text-align: center;">未解析到订单数据</td></tr>';
-                document.getElementById('orderCountYiwu').textContent = '0';
-                return;
-            }
-
-            const uniqueOrderIds = new Set(orders.map(order => order.orderId));
-            document.getElementById('orderCountYiwu').textContent = uniqueOrderIds.size;
-
-            orders.forEach(order => {
-                const row = document.createElement('tr');
-
-                row.innerHTML = `
-                    <td>${order.orderId || ''}</td>
-                    <td>${order.orderId || ''}</td>
-                    <td>${order.receiver || ''}</td>
-                    <td>${order.phone || ''}</td>
-                    <td>${order.address || ''}</td>
-                    <td></td>
-                    <td></td>
-                    <td>${order.sku || ''}</td>
-                    <td>${order.quantity || ''}</td>
-                `;
-
-                tbody.appendChild(row);
-            });
-        }
-        
         // 通用函数：复制到剪贴板
         function copyToClipboard(text) {
             const textarea = document.createElement('textarea');
@@ -1588,10 +1379,11 @@ SOFTWARE.*/
         // 显示通知
         function showNotification(message) {
             const notification = document.getElementById('notification');
+            clearTimeout(notification.hideTimer);
             notification.textContent = message;
             notification.classList.add('show');
             
-            setTimeout(() => {
+            notification.hideTimer = setTimeout(() => {
                 notification.classList.remove('show');
             }, 2000);
         }
