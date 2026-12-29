@@ -252,16 +252,15 @@
 
         .filename-field {
             display: flex;
-            align-items: center;
-            gap: 10px;
             flex: 1;
             min-width: 0;
             min-height: 50px;
-            padding: 0 14px;
             border: 1px solid #c6cedc;
             border-radius: 8px;
-            color: #48546a;
-            font-size: 14px;
+            overflow: hidden;
+            background: white;
+            font-size: 16px;
+            line-height: 1.5;
             cursor: text;
         }
 
@@ -270,20 +269,46 @@
             box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.12);
         }
 
+        .filename-field span {
+            display: flex;
+            align-items: center;
+            padding: 0 14px;
+            white-space: nowrap;
+        }
+
+        .filename-label {
+            background: #f3f6fb;
+            border-right: 1px solid #d6dce6;
+            color: #394860;
+            font-weight: 600;
+        }
+
         .export-filename {
             flex: 1;
             min-width: 0;
             border: 0;
             outline: 0;
+            margin: 0;
+            padding: 0 14px;
+            font: inherit;
             color: var(--dark-color);
-            font-size: 16px;
-            background: transparent;
         }
 
-        .filename-field span {
+        .export-filename::placeholder {
+            color: #737e90;
+            opacity: 1;
+        }
+
+        .filename-extension {
+            align-self: center;
             border-left: 1px solid #d6dce6;
-            padding-left: 10px;
-            color: var(--gray-color);
+            color: #59677d;
+        }
+
+        @media (max-width: 400px) {
+            .filename-field span, .export-filename {
+                padding: 0 7px;
+            }
         }
 
         .export-btn { color: white; background: #107349; }
@@ -466,9 +491,10 @@
                         <i class="fas fa-download" aria-hidden="true"></i>下载模板
                     </button>
                     <div class="export-controls">
-                        <label class="filename-field">文件名
+                        <label class="filename-field">
+                            <span class="filename-label">文件名</span>
                             <input class="export-filename" type="text" placeholder="留空自动命名" autocomplete="off" spellcheck="false">
-                            <span>.xlsx</span>
+                            <span class="filename-extension">.xlsx</span>
                         </label>
                         <button type="button" class="export-btn" data-export="general-split" disabled>
                             <i class="fas fa-file-excel" aria-hidden="true"></i>导出 Excel
@@ -530,9 +556,10 @@
                         <i class="fas fa-download" aria-hidden="true"></i>下载模板
                     </button>
                     <div class="export-controls">
-                        <label class="filename-field">文件名
+                        <label class="filename-field">
+                            <span class="filename-label">文件名</span>
                             <input class="export-filename" type="text" placeholder="留空自动命名" autocomplete="off" spellcheck="false">
-                            <span>.xlsx</span>
+                            <span class="filename-extension">.xlsx</span>
                         </label>
                         <button type="button" class="export-btn" data-export="general-unsplit" disabled>
                             <i class="fas fa-file-excel" aria-hidden="true"></i>导出 Excel
@@ -585,9 +612,10 @@
                         <i class="fas fa-download" aria-hidden="true"></i>下载模板
                     </button>
                     <div class="export-controls">
-                        <label class="filename-field">文件名
+                        <label class="filename-field">
+                            <span class="filename-label">文件名</span>
                             <input class="export-filename" type="text" placeholder="留空自动命名" autocomplete="off" spellcheck="false">
-                            <span>.xls</span>
+                            <span class="filename-extension">.xls</span>
                         </label>
                         <button type="button" class="export-btn" data-export="hy" disabled>
                             <i class="fas fa-file-excel" aria-hidden="true"></i>导出 Excel
@@ -645,9 +673,10 @@
                         <i class="fas fa-download" aria-hidden="true"></i>下载模板
                     </button>
                     <div class="export-controls">
-                        <label class="filename-field">文件名
+                        <label class="filename-field">
+                            <span class="filename-label">文件名</span>
                             <input class="export-filename" type="text" placeholder="留空自动命名" autocomplete="off" spellcheck="false">
-                            <span>.xlsx</span>
+                            <span class="filename-extension">.xlsx</span>
                         </label>
                         <button type="button" class="export-btn" data-export="yiwu" disabled>
                             <i class="fas fa-file-excel" aria-hidden="true"></i>导出 Excel
