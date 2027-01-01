@@ -130,6 +130,22 @@
         .tab-content { display: none; }
         .tab-content.active { display: block; }
         .section-heading { flex-wrap: wrap; margin-bottom: 12px; }
+        .restore-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-right: auto;
+            padding: 5px 8px;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .restore-btn .icon { width: 16px; height: 16px; }
+        .restore-btn:disabled { color: #8794a9; }
+        .restore-btn:enabled:hover { background: var(--tint); color: var(--primary-hover); }
         h2 { font-size: 18px; font-weight: 600; gap: 10px; }
         h2::before {
             content: "";
@@ -363,7 +379,8 @@
             .export-controls { flex-direction: column; }
             .filename-field { flex: none; }
             .filename-field span, .export-filename { padding-inline: 9px; }
-            .section-heading { flex-direction: column; align-items: flex-start; }
+            .restore-btn { margin-right: 0; }
+            .hy-bundle-switch { flex-basis: 100%; }
             textarea { padding: 12px; }
             .button-group button { min-width: 0; }
             h2 { font-size: 17px; }
@@ -385,6 +402,7 @@
         <symbol id="icon-warehouse" viewBox="0 0 24 24"><path d="M3 21V7l9-4 9 4v14H3z M7 21V10h10v11 M7 14h10 M7 17.5h10"/></symbol>
         <symbol id="icon-parse" viewBox="0 0 24 24"><path d="M8 3H5q-2 0-2 2v3 M16 3h3q2 0 2 2v3 M3 16v3q0 2 2 2h3 M21 16v3q0 2-2 2h-3 M3 12h18 M8 8h8 M8 16h5"/></symbol>
         <symbol id="icon-clear" viewBox="0 0 24 24"><path d="M3 6h18 M9 6V3h6v3 M5 6l1 13q0 2 2 2h8q2 0 2-2l1-13 M10 10v7 M14 10v7"/></symbol>
+        <symbol id="icon-restore" viewBox="0 0 24 24"><path d="M8 4 3 9l5 5 M3 9h12a5.5 5.5 0 0 1 0 11H9"/></symbol>
         <symbol id="icon-copy" viewBox="0 0 24 24"><path d="M9 8h10q2 0 2 2v10q0 2-2 2H9q-2 0-2-2V10q0-2 2-2z M16 5V4q0-2-2-2H5Q3 2 3 4v12q0 2 2 2"/></symbol>
         <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12 M7 10l5 5 5-5 M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
         <symbol id="icon-excel" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M9 12l5 6m0-6-5 6"/></symbol>
@@ -408,6 +426,9 @@
             <div class="tab-content active" id="general-split">
                 <div class="section-heading">
                     <h2><label for="inputDataGeneralSplit">订单信息</label></h2>
+                    <button type="button" class="restore-btn" title="恢复本格式上次导出的输入，刷新页面后记录会清除" disabled>
+                        <svg class="icon" aria-hidden="true"><use href="#icon-restore"/></svg>恢复上次输入
+                    </button>
                 </div>
                 <textarea id="inputDataGeneralSplit" placeholder="请粘贴订单信息，支持批量解析&#10;简洁格式分三行填写「订单号」「收货信息」「商品名，数量」"></textarea>
 
@@ -466,6 +487,9 @@
             <div class="tab-content" id="general-unsplit">
                 <div class="section-heading">
                     <h2><label for="inputDataGeneralUnsplit">订单信息</label></h2>
+                    <button type="button" class="restore-btn" title="恢复本格式上次导出的输入，刷新页面后记录会清除" disabled>
+                        <svg class="icon" aria-hidden="true"><use href="#icon-restore"/></svg>恢复上次输入
+                    </button>
                 </div>
                 <textarea id="inputDataGeneralUnsplit" placeholder="请粘贴订单信息，支持批量解析&#10;简洁格式分三行填写「订单号」「收货信息」「商品名，数量」"></textarea>
 
@@ -521,6 +545,9 @@
             <div class="tab-content" id="hy">
                 <div class="section-heading">
                     <h2><label for="inputDataHy">订单信息</label></h2>
+                    <button type="button" class="restore-btn" title="恢复本格式上次导出的输入，刷新页面后记录会清除" disabled>
+                        <svg class="icon" aria-hidden="true"><use href="#icon-restore"/></svg>恢复上次输入
+                    </button>
                     <label class="hy-bundle-switch">
                         <input type="checkbox" role="switch" id="hySplitBundle">
                         拆分「圣诞手作球+炒冰手作球」
@@ -589,6 +616,9 @@
             <div class="tab-content" id="yiwu">
                 <div class="section-heading">
                     <h2><label for="inputDataYiwu">订单信息</label></h2>
+                    <button type="button" class="restore-btn" title="恢复本格式上次导出的输入，刷新页面后记录会清除" disabled>
+                        <svg class="icon" aria-hidden="true"><use href="#icon-restore"/></svg>恢复上次输入
+                    </button>
                 </div>
                 <textarea id="inputDataYiwu" placeholder="请粘贴订单信息，支持批量解析&#10;简洁格式分三行填写「订单号」「收货信息」「SKU，数量」"></textarea>
 
@@ -742,32 +772,6 @@ SOFTWARE.*/
             }
             tbody.appendChild(fragment);
         }
-
-        document.querySelectorAll('.tab-content').forEach(tab => {
-            const format = tab.id;
-            const input = tab.querySelector('textarea');
-            const exportButton = tab.querySelector('[data-export]');
-            tab.querySelector('.parse-btn').addEventListener('click', () => {
-                if (!input.value.trim()) {
-                    showNotification('请先粘贴订单信息');
-                    input.focus();
-                    return;
-                }
-                parsedData[format] = formats[format].parse(input.value);
-                exportButton.disabled = !parsedData[format].length;
-                renderPreview(format);
-            });
-
-            tab.querySelector('.clear-btn').addEventListener('click', () => {
-                input.value = '';
-                const filename = tab.querySelector('.export-filename');
-                filename.value = '';
-                filename.setCustomValidity('');
-                exportButton.disabled = true;
-                parsedData[format] = [];
-                renderPreview(format, true);
-            });
-        });
 
         // HY 使用原始 BIFF8 工作簿流。仅重建 OLE 容器，不包含作者信息等文档属性。
         function packHyWorkbook(workbook) {
@@ -1006,9 +1010,12 @@ SOFTWARE.*/
             link.href = URL.createObjectURL(blob);
             link.download = filename + (legacy ? '.xls' : '.xlsx');
             document.body.appendChild(link);
-            link.click();
-            link.remove();
-            setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+            try {
+                link.click();
+            } finally {
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+            }
         }
 
         // 只填写模板的订单区域。工作簿、共享字符串、表头和样式表沿用原模板。
@@ -1122,28 +1129,79 @@ SOFTWARE.*/
             return name;
         }
 
-        document.querySelectorAll('[data-export]').forEach(button => {
-            const format = button.dataset.export;
-            const input = document.querySelector('#' + format + ' textarea');
-            const field = button.closest('.export-controls').querySelector('.export-filename');
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            const format = tab.id;
+            const input = tab.querySelector('textarea');
+            const field = tab.querySelector('.export-filename');
+            const exportButton = tab.querySelector('[data-export]');
+            const restoreButton = tab.querySelector('.restore-btn');
+            const splitSwitch = tab.querySelector('#hySplitBundle');
+            // 每种格式只在当前页面内存中保留最近一次导出的输入。
+            let lastExport = null;
+
+            function parseInput() {
+                if (!input.value.trim()) {
+                    showNotification('请先粘贴订单信息');
+                    input.focus();
+                    return;
+                }
+                parsedData[format] = formats[format].parse(input.value);
+                exportButton.disabled = !parsedData[format].length;
+                renderPreview(format);
+            }
+
+            function clearInput() {
+                input.value = '';
+                field.value = '';
+                field.setCustomValidity('');
+                exportButton.disabled = true;
+                parsedData[format] = [];
+                renderPreview(format, true);
+            }
+
+            tab.querySelector('.parse-btn').addEventListener('click', parseInput);
+            tab.querySelector('.clear-btn').addEventListener('click', clearInput);
+            restoreButton.addEventListener('click', () => {
+                if (!lastExport) return;
+                const hasChanges = (input.value && input.value !== lastExport.text) ||
+                    (field.value && field.value !== lastExport.filename);
+                if (hasChanges && !window.confirm('恢复上次导出的订单将替换当前输入和文件名，是否继续？')) return;
+
+                input.value = lastExport.text;
+                field.value = lastExport.filename;
+                field.setCustomValidity('');
+                if (splitSwitch) splitSwitch.checked = lastExport.split;
+                parseInput();
+                showNotification('已恢复上次输入和解析结果');
+            });
+
+            input.addEventListener('input', () => { exportButton.disabled = true; });
             field.addEventListener('input', () => field.setCustomValidity(''));
             field.addEventListener('change', () => cleanFilename(field));
             field.addEventListener('keydown', event => {
-                if (event.key === 'Enter' && !event.isComposing && !event.repeat) button.click();
+                if (event.key !== 'Enter' || event.isComposing || event.repeat) return;
+                event.preventDefault();
+                exportButton.click();
             });
-            input.addEventListener('input', () => { button.disabled = true; });
-            button.addEventListener('click', () => {
+            exportButton.addEventListener('click', () => {
                 const name = exportName(format, field);
                 if (!name) return;
                 const rows = orderRows(format);
                 if (!rows.length) return showNotification('请先解析订单信息');
                 try {
                     saveExcel(format, fillTemplate(format, rows), name);
-                    showNotification('已生成 Excel 文件，共 ' + rows.length + ' 行商品');
                 } catch (error) {
                     console.error(error);
                     showNotification('导出失败，' + error.message);
+                    return;
                 }
+
+                lastExport = { text: input.value, filename: field.value, split: splitSwitch?.checked };
+                restoreButton.disabled = false;
+                if (splitSwitch) splitSwitch.checked = splitSwitch.defaultChecked;
+                clearInput();
+                if (document.activeElement === field || window.matchMedia('(pointer: fine)').matches) input.focus();
+                showNotification('已生成 Excel，共 ' + rows.length + ' 行商品。输入已清空，可恢复');
             });
         });
 
